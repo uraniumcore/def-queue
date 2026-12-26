@@ -43,12 +43,15 @@ class SupabaseStore:
         if not service_role_key or len(service_role_key.strip()) < 20:
             raise ValueError("Security error: SUPABASE_SERVICE_ROLE_KEY is missing or invalid")
 
+        key = service_role_key.strip()
         self.rest_url = f"{url}/rest/v1"
         self._headers = {
-            "apikey": service_role_key.strip(),
-            "Authorization": f"Bearer {service_role_key.strip()}",
+            "apikey": key,
             "Content-Type": "application/json",
         }
+        # Legacy JWT service_role keys need Authorization: Bearer; modern sb_secret_ keys use apikey only
+        if key.startswith("eyJ"):
+            self._headers["Authorization"] = f"Bearer {key}"
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(15.0, connect=10.0),
             headers=self._headers,

@@ -69,17 +69,34 @@
   // ------------------------------------------------------------------
   // Almaty Date Helpers (timezone-independent YYYY-MM-DD math)
   // ------------------------------------------------------------------
-  function getAlmatyTodayISO() {
+  function getAlmatyNowParts() {
     const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: "Asia/Almaty",
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
     }).formatToParts(new Date());
-    const y = parts.find((p) => p.type === "year").value;
-    const m = parts.find((p) => p.type === "month").value;
-    const d = parts.find((p) => p.type === "day").value;
-    return `${y}-${m}-${d}`;
+    const get = (t) => parts.find((p) => p.type === t).value;
+    return {
+      iso: `${get("year")}-${get("month")}-${get("day")}`,
+      hour: Number(get("hour")),
+    };
+  }
+
+  function getAlmatyTodayISO() {
+    return getAlmatyNowParts().iso;
+  }
+
+  function getSmartInitialCursorISO() {
+    const { iso, hour } = getAlmatyNowParts();
+    const dow = isoToUTCDate(iso).getUTCDay(); // 0=Sun, 6=Sat
+    // If all practicals this week already ended (Sat >= 18:00 or Sun), start on next week
+    if (dow === 0) return addDaysISO(iso, 1);
+    if (dow === 6 && hour >= 18) return addDaysISO(iso, 2);
+    return iso;
   }
 
   function isoToUTCDate(iso) {
@@ -142,10 +159,11 @@
   // ------------------------------------------------------------------
   // State
   // ------------------------------------------------------------------
+  // Default to Week view so the active upcoming classes fit on 1 screen with zero scrolling
   const state = {
-    view: window.innerWidth < 768 ? "week" : "month",
+    view: "week",
     todayISO: getAlmatyTodayISO(),
-    cursorISO: getAlmatyTodayISO(),
+    cursorISO: getSmartInitialCursorISO(),
     courseFilter: "ALL",
     openDates: new Set(),
     queues: [],
@@ -279,44 +297,48 @@
   // ------------------------------------------------------------------
   // Rendering Calendar (Week & Month)
   // ------------------------------------------------------------------
-  function buildSessionCard(session) {
+  function buildSessionCard(session, compact = false) {
     const unlocked = isDateUnlocked(session.date);
     const qs = queuesForSession(session);
     const totalWaiting = qs.reduce((acc, q) => acc + (Array.isArray(q.waiting) ? q.waiting.length : 0), 0);
     const hasActive = qs.some((q) => !q.is_archived);
 
-    const btn = el("button", `class-card course-${session.course}`);
+    const btn = el("button", `class-card course-${session.course}${compact ? " compact" : ""}`);
     btn.type = "button";
 
     const top = el("div", "class-top");
-    top.appendChild(el("span", "class-code", `${session.course} • ${session.start}`));
+    top.appendChild(el("span", "class-code", `${session.course} ${session.start}`));
 
-    let badgeText = "Open";
+    let badgeText = compact ? "" : "Open";
     let badgeCls = "class-badge";
     if (!unlocked) {
-      badgeText = "🔒 Locked";
+      badgeText = "🔒";
     } else if (qs.length > 0) {
       badgeText = `👥 ${totalWaiting}`;
       if (hasActive) badgeCls += " has-active";
     } else if (session.date < state.todayISO) {
-      badgeText = "Past";
+      badgeText = compact ? "" : "Past";
     }
-    top.appendChild(el("span", badgeCls, badgeText));
+    if (badgeText) {
+      top.appendChild(el("span", badgeCls, badgeText));
+    }
     btn.appendChild(top);
 
-    const sub = el("div", "class-sub");
-    sub.appendChild(el("span", "", session.room));
-    sub.appendChild(el("span", "", `${session.start}–${session.end}`));
-    btn.appendChild(sub);
+    if (!compact) {
+      const sub = el("div", "class-sub");
+      sub.appendChild(el("span", "", session.room));
+      sub.appendChild(el("span", "", `${session.start}–${session.end}`));
+      btn.appendChild(sub);
 
-    if (qs.length > 0) {
-      const labelsRow = el("div", "class-labels");
-      for (const q of qs) {
-        const lbl = q.label ? q.label : "General";
-        const cnt = Array.isArray(q.waiting) ? q.waiting.length : 0;
-        labelsRow.appendChild(el("span", "mini-label", `${lbl} (${cnt})`));
+      if (qs.length > 0) {
+        const labelsRow = el("div", "class-labels");
+        for (const q of qs) {
+          const lbl = q.label ? q.label : "General";
+          const cnt = Array.isArray(q.waiting) ? q.waiting.length : 0;
+          labelsRow.appendChild(el("span", "mini-label", `${lbl} (${cnt})`));
+        }
+        btn.appendChild(labelsRow);
       }
-      btn.appendChild(labelsRow);
     }
 
     btn.addEventListener("click", () => openDrawer(session));
@@ -330,8 +352,14 @@
       `${formatHumanDate(monISO)} – ${formatHumanDate(satISO)}`;
 
     const grid = el("div", "week-grid");
-    // Show Mon..Sat (IT-2406 has no Sunday classes)
-    for (let i = 0; i < 6; i++) {
+    // IT-2406 practicals are Mon, Tue, Thu, Fri, Sat (skip empty Wed unless holiday)
+    const dayOffsets = [0, 1, 3, 4, 5];
+    if (HOLIDAYS[addDaysISO(monISO, 2)]) {
+      dayOffsets.splice(2, 0, 2);
+      grid.style.gridTemplateColumns = "repeat(6, minmax(0, 1fr))";
+    }
+
+    for (const i of dayOffsets) {
       const iso = addDaysISO(monISO, i);
       const unlocked = isDateUnlocked(iso);
       const isPast = iso < state.todayISO;
@@ -348,21 +376,21 @@
       } else if (isPast) {
         head.appendChild(el("span", "day-status-tag tag-past", "Past"));
       } else if (unlocked) {
-        head.appendChild(el("span", "day-status-tag tag-open", "Unlocked"));
+        head.appendChild(el("span", "day-status-tag tag-open", "Open"));
       } else {
         head.appendChild(el("span", "day-status-tag tag-locked", "🔒 Locked"));
       }
       col.appendChild(head);
 
       if (HOLIDAYS[iso]) {
-        col.appendChild(el("div", "holiday-banner", `🎉 ${HOLIDAYS[iso]} (No classes)`));
+        col.appendChild(el("div", "holiday-banner", `🎉 ${HOLIDAYS[iso]}`));
       } else {
         const sessions = sessionsForDate(iso, state.courseFilter);
         if (sessions.length === 0) {
           col.appendChild(el("div", "empty-day", "No practicals"));
         } else {
           for (const s of sessions) {
-            col.appendChild(buildSessionCard(s));
+            col.appendChild(buildSessionCard(s, false));
           }
         }
       }
@@ -378,7 +406,7 @@
     document.getElementById("periodLabel").textContent = `${MONTHS_EN[month]} ${year}`;
 
     const wdRow = el("div", "month-weekdays");
-    for (const name of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) {
+    for (const name of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]) {
       wdRow.appendChild(el("div", "month-wd", name));
     }
     root.appendChild(wdRow);
@@ -387,44 +415,51 @@
     const startISO = mondayOfWeekISO(firstOfMonth);
     const grid = el("div", "month-grid");
 
-    for (let i = 0; i < 42; i++) {
-      const iso = addDaysISO(startISO, i);
-      const dt = isoToUTCDate(iso);
-      const inMonth = dt.getUTCMonth() === month;
-
-      // Skip trailing 6th row if completely outside current month
-      if (i >= 35 && !inMonth && dt.getUTCDate() < 10) {
-        if (i === 35) break;
+    // Build up to 6 week rows (Mon..Sat only) and skip rows with zero days in term
+    for (let w = 0; w < 6; w++) {
+      const rowDays = [];
+      let anyInMonth = false;
+      let anyInTerm = false;
+      for (let d = 0; d < 6; d++) {
+        const iso = addDaysISO(startISO, w * 7 + d);
+        const dt = isoToUTCDate(iso);
+        if (dt.getUTCMonth() === month) anyInMonth = true;
+        if (iso >= TERM_START && iso <= TERM_END) anyInTerm = true;
+        rowDays.push({ iso, dt, inMonth: dt.getUTCMonth() === month });
       }
+      if (!anyInMonth || !anyInTerm) continue;
 
-      const cell = el("div", "month-cell");
-      if (!inMonth) cell.classList.add("outside");
-      if (iso === state.todayISO) cell.classList.add("is-today");
+      for (const { iso, dt, inMonth } of rowDays) {
+        const cell = el("div", "month-cell");
+        if (!inMonth) cell.classList.add("outside");
+        if (iso === state.todayISO) cell.classList.add("is-today");
 
-      const top = el("div", "month-cell-top");
-      top.appendChild(
-        el("span", "", `${dt.getUTCDate()} ${!inMonth || dt.getUTCDate() === 1 ? MONTHS_SHORT[dt.getUTCMonth()] : ""}`.trim())
-      );
-      if (iso >= TERM_START && iso <= TERM_END && !HOLIDAYS[iso] && iso >= state.todayISO) {
+        const top = el("div", "month-cell-top");
         top.appendChild(
-          el(
-            "span",
-            `day-status-tag ${isDateUnlocked(iso) ? "tag-open" : "tag-locked"}`,
-            isDateUnlocked(iso) ? "Open" : "🔒"
-          )
+          el("span", "", `${dt.getUTCDate()}${!inMonth || dt.getUTCDate() === 1 ? " " + MONTHS_SHORT[dt.getUTCMonth()] : ""}`)
         );
-      }
-      cell.appendChild(top);
-
-      if (HOLIDAYS[iso]) {
-        cell.appendChild(el("div", "holiday-banner", HOLIDAYS[iso]));
-      } else {
-        const sessions = sessionsForDate(iso, state.courseFilter);
-        for (const s of sessions) {
-          cell.appendChild(buildSessionCard(s));
+        if (iso >= TERM_START && iso <= TERM_END && !HOLIDAYS[iso] && iso >= state.todayISO) {
+          top.appendChild(
+            el(
+              "span",
+              `day-status-tag ${isDateUnlocked(iso) ? "tag-open" : "tag-locked"}`,
+              isDateUnlocked(iso) ? "Open" : "🔒"
+            )
+          );
         }
+        cell.appendChild(top);
+
+        if (HOLIDAYS[iso]) {
+          cell.appendChild(el("div", "holiday-banner", HOLIDAYS[iso]));
+        } else {
+          const sessions = sessionsForDate(iso, state.courseFilter);
+          if (sessions.length === 0) cell.classList.add("empty-mobile");
+          for (const s of sessions) {
+            cell.appendChild(buildSessionCard(s, true));
+          }
+        }
+        grid.appendChild(cell);
       }
-      grid.appendChild(cell);
     }
     root.appendChild(grid);
   }

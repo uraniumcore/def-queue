@@ -2,48 +2,56 @@
   --bg: #0b0f17;
   --surface: #121826;
   --surface-2: #1a2234;
-  --surface-hover: #212b42;
+  --surface-hover: #222d46;
   --border: #263148;
   --text: #f1f5f9;
   --text-muted: #94a3b8;
   --accent: #38bdf8;
-  --accent-bg: rgba(56, 189, 248, 0.14);
   --ok: #22c55e;
   --warn: #f59e0b;
-  --locked: #64748b;
 
   --isf: #10b981;
-  --isf-bg: rgba(16, 185, 129, 0.13);
+  --isf-bg: rgba(16, 185, 129, 0.14);
   --cdc: #f59e0b;
-  --cdc-bg: rgba(245, 158, 11, 0.13);
+  --cdc-bg: rgba(245, 158, 11, 0.14);
   --svv: #a855f7;
-  --svv-bg: rgba(168, 85, 247, 0.13);
+  --svv-bg: rgba(168, 85, 247, 0.14);
   --gm: #38bdf8;
-  --gm-bg: rgba(56, 189, 248, 0.13);
+  --gm-bg: rgba(56, 189, 248, 0.14);
   --pm: #f43f5e;
-  --pm-bg: rgba(244, 63, 94, 0.13);
+  --pm-bg: rgba(244, 63, 94, 0.14);
 
-  --radius: 14px;
-  --radius-sm: 9px;
+  --radius: 12px;
+  --radius-sm: 8px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   background: radial-gradient(circle at top right, #131c31 0%, var(--bg) 55%);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
 .app-shell {
-  max-width: 1240px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 20px 16px 40px;
+  padding: 12px 16px 14px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 860px) {
+  .app-shell {
+    height: 100vh;
+    overflow: hidden;
+  }
 }
 
 /* Topbar */
@@ -51,62 +59,62 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-badge {
   background: linear-gradient(135deg, #2563eb, #06b6d4);
   color: #fff;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   letter-spacing: 0.04em;
-  padding: 8px 11px;
-  border-radius: 10px;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  padding: 6px 10px;
+  border-radius: 9px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .brand-sub {
-  margin: 2px 0 0;
-  font-size: 0.82rem;
+  margin: 1px 0 0;
+  font-size: 0.76rem;
   color: var(--text-muted);
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sync-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 11px;
+  gap: 6px;
+  padding: 5px 10px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
 .sync-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--warn);
 }
@@ -119,12 +127,12 @@ body {
 .bot-cta {
   display: inline-flex;
   align-items: center;
-  padding: 8px 14px;
-  border-radius: 10px;
+  padding: 6px 12px;
+  border-radius: 9px;
   background: #2563eb;
   color: #fff;
   text-decoration: none;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
   transition: background 0.15s ease;
 }
@@ -138,31 +146,32 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 10px 14px;
+  padding: 7px 12px;
   border-radius: var(--radius);
-  margin-bottom: 16px;
+  margin-bottom: 10px;
+  flex-shrink: 0;
 }
 
 .nav-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .period-label {
   margin: 0 0 0 6px;
-  font-size: 1rem;
+  font-size: 0.94rem;
   font-weight: 650;
 }
 
 .toolbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -176,9 +185,9 @@ button {
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 11px;
-  font-size: 0.84rem;
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
   font-weight: 500;
   transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -191,7 +200,7 @@ button {
 
 .course-legend {
   display: flex;
-  gap: 5px;
+  gap: 4px;
   flex-wrap: wrap;
 }
 
@@ -200,8 +209,8 @@ button {
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.76rem;
+  padding: 3px 9px;
+  font-size: 0.74rem;
   font-weight: 600;
   transition: all 0.15s ease;
 }
@@ -227,7 +236,7 @@ button {
   display: inline-flex;
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 8px;
   padding: 2px;
 }
 
@@ -235,9 +244,9 @@ button {
   background: transparent;
   border: none;
   color: var(--text-muted);
-  padding: 5px 12px;
-  border-radius: 7px;
-  font-size: 0.8rem;
+  padding: 4px 11px;
+  border-radius: 6px;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
@@ -246,22 +255,33 @@ button {
   color: var(--text);
 }
 
-/* Week View */
-.week-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+/* Main calendar container fills remaining viewport */
+.calendar-root {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
-@media (max-width: 960px) {
+/* Week View (5 practical days on desktop, zero wasted empty Wed/Sun) */
+.week-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-content: stretch;
+}
+
+@media (max-width: 900px) {
   .week-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 560px) {
   .week-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
 }
 
@@ -269,16 +289,15 @@ button {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 150px;
+  gap: 8px;
 }
 
 .day-column.is-today {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
 }
 
 .day-column.is-locked-day {
@@ -287,26 +306,27 @@ button {
 
 .day-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding-bottom: 8px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--border);
 }
 
 .day-title {
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
 }
 
 .day-status-tag {
-  font-size: 0.72rem;
-  font-weight: 600;
-  padding: 2px 7px;
+  font-size: 0.68rem;
+  font-weight: 650;
+  padding: 2px 6px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .tag-open {
-  background: rgba(34, 197, 94, 0.14);
+  background: rgba(34, 197, 94, 0.15);
   color: #4ade80;
 }
 
@@ -316,14 +336,14 @@ button {
 }
 
 .tag-past {
-  background: rgba(100, 116, 139, 0.1);
+  background: rgba(100, 116, 139, 0.12);
   color: #64748b;
 }
 
 .empty-day {
   color: var(--text-muted);
-  font-size: 0.8rem;
-  padding: 12px 0;
+  font-size: 0.78rem;
+  padding: 10px 0;
   text-align: center;
 }
 
@@ -332,59 +352,66 @@ button {
   border: 1px dashed rgba(244, 63, 94, 0.35);
   color: #fda4af;
   border-radius: var(--radius-sm);
-  padding: 10px;
-  font-size: 0.8rem;
+  padding: 6px 8px;
+  font-size: 0.74rem;
   text-align: center;
 }
 
-/* Month View */
+/* Month View (6-col Mon-Sat, auto-fits 100vh without vertical scroll!) */
 .month-weekdays {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 5px;
   padding: 0 4px;
+  flex-shrink: 0;
 }
 
 .month-wd {
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 650;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .month-grid {
+  flex: 1 1 auto;
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  min-height: 0;
 }
 
 .month-cell {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px;
-  min-height: 118px;
+  border-radius: 10px;
+  padding: 6px 7px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .month-cell.outside {
-  opacity: 0.38;
+  opacity: 0.36;
 }
 
 .month-cell.is-today {
   border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.3);
 }
 
 .month-cell-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.8rem;
-  font-weight: 650;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 1px;
 }
 
 @media (max-width: 760px) {
@@ -393,33 +420,48 @@ button {
   }
   .month-grid {
     grid-template-columns: 1fr;
+    grid-auto-rows: auto;
   }
-  .month-cell.outside {
+  .month-cell.outside,
+  .month-cell.empty-mobile {
     display: none;
-  }
-  .month-cell {
-    min-height: auto;
   }
 }
 
-/* Class Session Pill / Card */
+/* Week Class Card */
 .class-card {
   width: 100%;
   text-align: left;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  padding: 9px 10px;
+  padding: 8px 10px;
   background: var(--surface-2);
   color: var(--text);
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  gap: 4px;
+  transition: transform 0.12s ease, background 0.12s ease;
 }
 
 .class-card:hover {
   transform: translateY(-1px);
   background: var(--surface-hover);
+}
+
+/* Compact 1-line Month Pill */
+.class-card.compact {
+  padding: 5px 7px;
+  gap: 2px;
+  border-radius: 6px;
+}
+
+.class-card.compact .class-code {
+  font-size: 0.76rem;
+}
+
+.class-card.compact .class-badge {
+  font-size: 0.66rem;
+  padding: 1px 5px;
 }
 
 .class-card.course-ISF { border-left: 3px solid var(--isf); background: var(--isf-bg); }
@@ -432,18 +474,19 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
+  white-space: nowrap;
 }
 
 .class-code {
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }
 
 .class-badge {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.55);
   color: var(--text);
@@ -456,7 +499,7 @@ button {
 }
 
 .class-sub {
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   color: var(--text-muted);
   display: flex;
   justify-content: space-between;
@@ -471,10 +514,10 @@ button {
 }
 
 .mini-label {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   padding: 1px 6px;
   border-radius: 5px;
-  background: rgba(15, 23, 42, 0.5);
+  background: rgba(15, 23, 42, 0.55);
   color: #cbd5e1;
 }
 
@@ -498,9 +541,9 @@ button {
 .drawer-panel {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 16px;
   width: 100%;
-  max-width: 540px;
+  max-width: 520px;
   max-height: 86vh;
   display: flex;
   flex-direction: column;
@@ -509,7 +552,7 @@ button {
 }
 
 .drawer-header {
-  padding: 18px 20px 14px;
+  padding: 16px 18px 12px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: flex-start;
@@ -518,7 +561,7 @@ button {
 }
 
 .drawer-eyebrow {
-  font-size: 0.75rem;
+  font-size: 0.73rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -526,13 +569,13 @@ button {
 }
 
 .drawer-title {
-  margin: 4px 0;
-  font-size: 1.15rem;
+  margin: 3px 0;
+  font-size: 1.1rem;
 }
 
 .drawer-meta {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
@@ -540,10 +583,10 @@ button {
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text-muted);
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
 
 .btn-close:hover {
@@ -551,18 +594,18 @@ button {
 }
 
 .drawer-body {
-  padding: 16px 20px 22px;
+  padding: 14px 18px 18px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .queue-box {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 14px;
+  padding: 12px 14px;
 }
 
 .queue-box-head {
@@ -570,12 +613,12 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .queue-box-title {
   font-weight: 700;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
 }
 
 .queue-list {
@@ -583,18 +626,14 @@ button {
   padding-left: 22px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 0.9rem;
-}
-
-.queue-list li {
-  padding: 2px 0;
+  gap: 5px;
+  font-size: 0.88rem;
 }
 
 .now-pill {
   display: inline-block;
   margin-left: 6px;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
@@ -603,15 +642,15 @@ button {
 }
 
 .done-line {
-  margin-top: 10px;
-  padding-top: 9px;
+  margin-top: 9px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
 .queue-box-actions {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
   justify-content: flex-end;
 }
@@ -623,9 +662,9 @@ button {
   background: #2563eb;
   color: #fff;
   text-decoration: none;
-  padding: 8px 14px;
-  border-radius: 9px;
-  font-size: 0.83rem;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
@@ -637,15 +676,16 @@ button {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 16px;
+  padding: 14px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.88rem;
+  font-size: 0.85rem;
 }
 
 .footer {
-  margin-top: 22px;
+  margin-top: 8px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   color: var(--text-muted);
+  flex-shrink: 0;
 }

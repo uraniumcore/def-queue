@@ -150,6 +150,10 @@ REVOKE ALL ON public.swap_requests FROM anon, authenticated;
 REVOKE ALL ON public.public_pulse FROM anon, authenticated;
 
 -- Allow anon read-only access ONLY to public_pulse (for Realtime WebSocket notifications)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
 GRANT SELECT ON public.public_pulse TO anon;
 DROP POLICY IF EXISTS allow_anon_read_pulse ON public.public_pulse;
 CREATE POLICY allow_anon_read_pulse
