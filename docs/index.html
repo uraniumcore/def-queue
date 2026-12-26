@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'none';"
+  />
+  <title>IT-2406 • Defense Queue Calendar</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">IT-2406</div>
+        <div>
+          <h1 class="brand-title">Defense Queue Calendar</h1>
+          <p class="brand-sub" id="termSubtitle">AITU • Trimester 2 Practicals (Asia/Almaty)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="sync-pill" id="syncStatus" title="Live connection status">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncText">Connecting…</span>
+        </span>
+        <a
+          class="bot-cta"
+          id="topBotLink"
+          href="https://t.me/def_queue_bot"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Open @def_queue_bot ↗
+        </a>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Calendar navigation">
+      <div class="nav-group">
+        <button type="button" class="btn-icon" id="prevBtn" aria-label="Previous period">←</button>
+        <button type="button" class="btn-secondary" id="todayBtn">Today</button>
+        <button type="button" class="btn-icon" id="nextBtn" aria-label="Next period">→</button>
+        <h2 class="period-label" id="periodLabel">Loading…</h2>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="course-legend" id="courseFilter" role="group" aria-label="Filter by course">
+          <button type="button" class="chip active" data-course="ALL">All</button>
+          <button type="button" class="chip c-isf" data-course="ISF">ISF</button>
+          <button type="button" class="chip c-cdc" data-course="CDC">CDC</button>
+          <button type="button" class="chip c-svv" data-course="SVV">SVV</button>
+          <button type="button" class="chip c-gm" data-course="GM">GM</button>
+          <button type="button" class="chip c-pm" data-course="PM">PM</button>
+        </div>
+
+        <div class="segmented" role="tablist" aria-label="Calendar view">
+          <button type="button" class="seg-btn" id="weekViewBtn" role="tab">Week</button>
+          <button type="button" class="seg-btn" id="monthViewBtn" role="tab">Month</button>
+        </div>
+      </div>
+    </section>
+
+    <main id="calendarRoot" class="calendar-root" aria-live="polite"></main>
+
+    <footer class="footer">
+      <span>Classes unlock silently overnight (~4 days ahead). Click any practical class to expand its queue.</span>
+    </footer>
+  </div>
+
+  <!-- Expandable Class Queue Drawer / Modal -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-eyebrow" id="drawerEyebrow">Course</div>
+          <h3 class="drawer-title" id="drawerTitle">Class Details</h3>
+          <p class="drawer-meta" id="drawerMeta"></p>
+        </div>
+        <button type="button" class="btn-close" id="drawerCloseBtn" aria-label="Close panel">✕</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
