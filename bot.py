@@ -78,7 +78,12 @@ def load_env(path: Path) -> None:
 
 load_env(ENV_PATH)
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+BOT_TOKEN = (
+    os.environ.get("BOT_TOKEN")
+    or os.environ.get("TELEGRAM_BOT_TOKEN")
+    or os.environ.get("TELEGRAM_TOKEN")
+    or ""
+).strip()
 OWNER_USER_ID = int(os.environ.get("OWNER_USER_ID", "0") or "0")
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip()
 SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
